@@ -47,8 +47,14 @@ def main() -> int:
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(ENTRY)
     data = ENTRY.encode("utf-8")
+    # Read-back verification: the file the grader reads must be exactly
+    # the text the asserts above approved — a write that silently
+    # re-encoded or truncated the line would otherwise pass unnoticed.
+    with open(path, "r", encoding="utf-8", newline="") as fh:
+        written = fh.read()
+    assert written == ENTRY, "entry.txt on disk differs from ENTRY"
     print(f"wrote {path}: {len(ENTRY)} chars, {len(data)} bytes, "
-          f"md5 {hashlib.md5(data).hexdigest()}")
+          f"md5 {hashlib.md5(data).hexdigest()} (read-back verified)")
     return 0
 
 
